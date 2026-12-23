@@ -1,4 +1,3 @@
-from django.contrib.auth import aget_user
 from django.db import models
 from cabinet.models import User
 from django.urls import reverse
@@ -39,9 +38,9 @@ class CompetitionsModel(models.Model):
     cof = models.FloatField(default=1.0)
 
     def save(self, *args, **kwargs):
-        if self.participants.count() > 20:
+        if self.pk and self.participants.count() > 20:
             self.is_raiting = True
-        if self.date < timezone.now():
+        if self.date and self.date < timezone.now():
             self.status = False
         super().save(*args, **kwargs)
 

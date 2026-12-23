@@ -61,7 +61,7 @@
                     </div>
 
                     <!-- Form Actions -->
-                    <form class="form-actions" method="post">
+                    <div class="form-actions">
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-save"></i>
                             Сохранить изменения
@@ -70,12 +70,13 @@
                             <i class="fas fa-arrow-left"></i>
                             Отменить
                         </a>
-                        <a href="{% url 'comment-delete' form.instance.pk %}" class="btn btn-danger" 
-                           onclick="return confirm('Вы уверены, что хотите удалить этот комментарий?')">
+                        <button type="submit" formaction="{% url 'comment-delete' form.instance.pk %}" formnovalidate
+                                class="btn btn-danger"
+                                onclick="return confirm('Вы уверены, что хотите удалить этот комментарий?')">
                             <i class="fas fa-trash"></i>
                             Удалить комментарий
-                        </a>
-                    </form>
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>

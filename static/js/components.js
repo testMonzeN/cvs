@@ -380,15 +380,6 @@ function joinTraining(trainingId) {
     }
 }
 
-// Функция присоединения к семинару (специфична для страницы семинаров)
-function joinSeminar(seminarId) {
-    if (typeof PhantomJS !== 'undefined' && PhantomJS.showNotification) {
-        PhantomJS.showNotification('Функция записи на семинар будет добавлена', 'info');
-    } else {
-        alert('Функция записи на семинар будет добавлена');
-    }
-}
-
 // Экспорт функций компонентов в глобальное пространство имен
 PhantomJS.openModal = openModal;
 PhantomJS.closeModal = closeModal;
@@ -402,8 +393,6 @@ PhantomJS.hideTooltip = hideTooltip;
 // Экспорт функций в глобальную область для встроенного использования
 window.joinCompetition = joinCompetition;
 window.joinTraining = joinTraining;
-window.joinSeminar = joinSeminar;
-
 // Инициализация компонентов
 document.addEventListener('DOMContentLoaded', () => {
     initDropdowns();

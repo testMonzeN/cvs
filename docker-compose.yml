@@ -2,7 +2,15 @@ services:
   web:
     build: .
     container_name: cvs_app
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Задайте DJANGO_SECRET_KEY в файле .env}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-0}
+      DJANGO_DB_PATH: /app/data/db.sqlite3
     volumes:
+      - db_volume:/app/data
       - static_volume:/app/staticfiles
       - media_volume:/app/media
     expose:
@@ -21,5 +29,6 @@ services:
       - web
 
 volumes:
+  db_volume:
   static_volume:
   media_volume:

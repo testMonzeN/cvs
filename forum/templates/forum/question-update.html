@@ -95,11 +95,12 @@
                             <i class="fas fa-arrow-left"></i>
                             Отменить
                         </a>
-                        <a href="{% url 'question-delete' form.instance.pk %}" class="btn btn-danger" 
-                           onclick="return confirm('Вы уверены, что хотите удалить эту тему?')">
+                        <button type="submit" formaction="{% url 'question-delete' form.instance.pk %}" formnovalidate
+                                class="btn btn-danger"
+                                onclick="return confirm('Вы уверены, что хотите удалить эту тему?')">
                             <i class="fas fa-trash"></i>
                             Удалить тему
-                        </a>
+                        </button>
                     </div>
                 </form>
             </div>

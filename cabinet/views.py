@@ -1,20 +1,10 @@
-from django.shortcuts import render
-
-# Create your views here.
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from django.contrib.auth import login
+from django.contrib.auth import login, authenticate, logout, update_session_auth_hash
+from django.contrib.auth.mixins import LoginRequiredMixin
 from .forms import CustomUserRegisterForm, CustomLoginForm, CustomUserChangeForm, OtpCodeUserChangeForm
-from django.contrib.auth import authenticate
-from django.contrib.auth.hashers import check_password
 from .models import User
-from django.utils import timezone
-import datetime
 from django.contrib import messages
-import os
-from django.http import HttpResponse
-from django.conf import settings
-from django.contrib.auth import logout
 
 import pyotp
 import qrcode
@@ -22,14 +12,14 @@ import io
 import base64
 
 # личный кабинет
-class CabinetView(View):
+class CabinetView(LoginRequiredMixin, View):
     def get(self, request):
         return render(request, 'account/index.html')
 
 # личный кабинет другого пользователя
 class CabinetUtherUserView(View):
     def get(self, request, username):
-        user = User.objects.get(username=username)
+        user = get_object_or_404(User, username=username)
         return render(request, 'account/index.html', {'user': user})
     
 # Регистрация пользователя
@@ -56,22 +46,19 @@ class LoginView(View):
     def post(self, request):
         if 'code' in request.POST:
             form2 = OtpCodeUserChangeForm(request.POST)
-            username = request.session.get('tmp_username')
-            password = request.session.get('tmp_password')
-            if not username or not password:
+            user_id = request.session.get('pending_2fa_user_id')
+            if not user_id:
                 return redirect('login')
-            try:
-                user = User.objects.get(username=username)
-            except User.DoesNotExist:
+            user = User.objects.filter(pk=user_id, is_active=True).first()
+            if user is None:
+                request.session.pop('pending_2fa_user_id', None)
                 return redirect('login')
             if form2.is_valid():
                 code = form2.cleaned_data.get('code')
                 totp = pyotp.TOTP(user.otp_secret)
                 if totp.verify(code):
-                    login(request, user)
-
-                    request.session.pop('tmp_username', None)
-                    request.session.pop('tmp_password', None)
+                    request.session.pop('pending_2fa_user_id', None)
+                    login(request, user, backend='allauth.account.auth_backends.AuthenticationBackend')
                     return redirect('main')
                 else:
                     form2.add_error('code', 'Неверный код')
@@ -82,32 +69,15 @@ class LoginView(View):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = authenticate(username=username, password=password)
+            user = authenticate(request, username=username, password=password)
             if user is not None:
-                if user.mfa_enabled:
-                    request.session['tmp_username'] = username
-                    request.session['tmp_password'] = password
+                if user.mfa_enabled and user.otp_secret:
+                    request.session['pending_2fa_user_id'] = user.pk
                     form2 = OtpCodeUserChangeForm()
                     return render(request, '2-fa/accept.html', {'form': form2})
-                else:
-                    login(request, user)
-                    return redirect('main')
-            else:
-                try:
-                    user = User.objects.get(username=username)
-                    if check_password(password, user.password):
-                        if user.mfa_enabled:
-                            request.session['tmp_username'] = username
-                            request.session['tmp_password'] = password
-                            form2 = OtpCodeUserChangeForm()
-                            return render(request, '2-fa/accept.html', {'form': form2})
-                        else:
-                            login(request, user)
-                            return redirect('cabinet')
-                except User.DoesNotExist:
-                    pass
-                
-                form.add_error(None, "Неверное имя пользователя или пароль")
+                login(request, user)
+                return redirect('main')
+            form.add_error(None, "Неверное имя пользователя или пароль")
         
         return render(request, 'login/login.html', {'form': form})
 
@@ -122,7 +92,7 @@ class LogoutAccountView(View):
         return self.get(request)
     
 # Изменение пароля пользователя (если не зарегистрирован, то нельзя)
-class UserChangeView(View):   
+class UserChangeView(LoginRequiredMixin, View):
     def get(self, request):
         form = CustomUserChangeForm(user=request.user)
         return render(request, 'account/change.html', {'form': form})
@@ -130,11 +100,12 @@ class UserChangeView(View):
     def post(self, request):
         form = CustomUserChangeForm(user=request.user, data=request.POST)
         if form.is_valid():
-            form.save()
+            user = form.save()
+            update_session_auth_hash(request, user)
             messages.success(request, 'Пароль успешно изменен')
         return render(request, 'account/change.html', {'form': form})
 
-class Authentication(View):
+class Authentication(LoginRequiredMixin, View):
     def get(self, request):
         user = request.user
 
@@ -167,6 +138,9 @@ class Authentication(View):
         
         if not otp_code:
             messages.error(request, 'Пожалуйста, введите код')
+            return redirect('authentication')
+
+        if not user.otp_secret:
             return redirect('authentication')
             
         totp = pyotp.TOTP(user.otp_secret)

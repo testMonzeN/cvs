@@ -1,12 +1,9 @@
 .idea/
 .vscode/
 db.sqlite3
+.env
 local-venv/
-about/__pycache__/
-func/__pycache__/
-cabinet/__pycache__/
-rules/__pycache__/
-main/__pycache__/
-cvs/__pycache__/
+__pycache__/
+*.py[cod]
 КАК РАБОТАТЬ С ДОКЕРОМ.md
 README.md

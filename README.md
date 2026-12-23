@@ -63,8 +63,11 @@ cvs/
 git clone <url-репозитория>
 cd cvs
 
+cp .env.example .env   # и впишите DJANGO_SECRET_KEY
 docker-compose up --build
 ```
+
+Миграции и сборка статики выполняются автоматически при старте контейнера. База хранится в томе `db_volume`.
 
 Сайт откроется по адресу **http://localhost**
 

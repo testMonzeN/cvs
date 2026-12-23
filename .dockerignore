@@ -12,6 +12,8 @@ venv/
 # Django
 *.log
 db.sqlite3
+.env
+staticfiles/
 
 # Docker файлы (они не нужны внутри)
 Dockerfile

@@ -54,15 +54,8 @@ class Command(BaseCommand):
 
     def recalculate_competition(self, competition):
         """
-        Пересчитывает коэффициент и рейтинговые очки для соревнования
+        Пересчитывает рейтинговые очки для соревнования
         """
-        # Обновляем статус рейтинговости
-        competition.is_raiting = competition.check_is_rating() if hasattr(competition, 'check_is_rating') else False
-        
-        # Обновляем коэффициент
-        if hasattr(competition, 'calculate_coefficient'):
-            competition.cof = competition.calculate_coefficient()
-        
         competition.save()
         
         # Пересчитываем очки для всех результатов
@@ -72,4 +65,3 @@ class Command(BaseCommand):
             result.save()  # save() автоматически пересчитает очки
         
         self.stdout.write(f'  └─ Пересчитано результатов: {results.count()}')
-

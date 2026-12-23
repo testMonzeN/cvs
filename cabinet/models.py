@@ -29,7 +29,7 @@ class User(AbstractUser):
     def save(self, *args, **kwargs):
         if self.is_superuser:
             self.role_user = 'admin'
-        else:
+        elif self.role_user not in ('admin', 'user'):
             self.role_user = 'user'
         super().save(*args, **kwargs)
 

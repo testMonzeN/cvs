@@ -1,0 +1,38 @@
+---
+description: Стиль Django-шаблонов проекта ЦВС (разметка, классы, иконки)
+globs: **/templates/**/*.html
+alwaysApply: false
+---
+
+# Стиль шаблонов ЦВС
+
+- Каждая страница наследует `global/base.html` и заполняет блоки `title` (`<Название> - ЦВС`), `description` и `content`.
+- Каркас страницы:
+```html
+{% block content %}
+<main class="main-content">
+    <div class="container">
+        <div class="page-header fade-in">
+            <div class="page-header-content">
+                <div class="page-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="page-text">
+                    <h1>Семинары</h1>
+                    <p>Короткое описание раздела</p>
+                </div>
+            </div>
+        </div>
+        ...
+    </div>
+</main>
+{% endblock %}
+```
+- Кнопки: `btn btn-primary` / `btn btn-outline` / `btn btn-danger`, внутри иконка Font Awesome и текст:
+  `<i class="fas fa-plus"></i>` + `Записаться`.
+- Анимации появления: `fade-in`, `slide-in-left`, `slide-in-up`, задержка через `style="animation-delay: ..."`.
+- Админские элементы оборачиваются в `{% if user.is_authenticated and user.role_user == 'admin' %}`.
+- Действия, меняющие данные (запись, удаление), только через `<form method="post">` с `{% csrf_token %}`, без ссылок `<a href>` и JS-заглушек.
+- Разделы размечаются HTML-комментариями: `<!-- Comments Section -->`.
+- Весь текст интерфейса на русском. Отступ 4 пробела.
+- Новые стили не встраивать в шаблон, а брать готовые классы из `static/css/`; инлайн `style` только для мелких отступов.

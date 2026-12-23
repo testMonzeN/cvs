@@ -1,0 +1,100 @@
+{% extends 'global/base.html' %}
+
+{% block title %}О клубе - ЦВС{% endblock %}
+{% block description %}РССО «Центр высокоточной стрельбы» Республики Башкортостан: дисциплины, контакты и возможности клуба.{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <div class="container">
+        <div class="page-header fade-in">
+            <div class="page-header-content">
+                <div class="page-icon">
+                    <i class="fas fa-crosshairs"></i>
+                </div>
+                <div class="page-text">
+                    <h1>О клубе</h1>
+                    <p>РССО «Центр высокоточной стрельбы» Республики Башкортостан</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="card fade-in" style="margin-bottom: 2rem;">
+            <h2 class="card-title">
+                <i class="fas fa-bullseye"></i>
+                Кто мы
+            </h2>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+                Профессиональный стрелковый клуб для любителей точной стрельбы.
+                Мы проводим соревнования, регулярные тренировки под руководством опытных инструкторов,
+                образовательные семинары по баллистике и тактике, а также индивидуальную пристрелку оружия.
+                Результаты соревнований формируют рейтинг стрелков клуба.
+            </p>
+        </section>
+
+        <section class="features-small-grid" style="margin-bottom: 2rem;">
+            {% for discipline in disciplines %}
+            <div class="feature-card-small slide-in-up" style="animation-delay: {{ forloop.counter0 }}00ms;">
+                <div class="feature-icon-small">
+                    <i class="fas fa-crosshairs"></i>
+                </div>
+                <h3>{{ discipline }}</h3>
+                <a href="{% url 'competitions' %}?filter={{ discipline|urlencode }}" class="feature-link">
+                    <i class="fas fa-arrow-right"></i>
+                    Соревнования
+                </a>
+            </div>
+            {% endfor %}
+        </section>
+
+        <section class="stats-section" style="margin-bottom: 2rem;">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number">{{ users }}</div>
+                    <p class="stat-label">Участников</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ competition_count }}</div>
+                    <p class="stat-label">Соревнований</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ seminar_count }}</div>
+                    <p class="stat-label">Семинаров</p>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">{{ training_count }}</div>
+                    <p class="stat-label">Тренировок</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card fade-in">
+            <h2 class="card-title">
+                <i class="fas fa-map-marker-alt"></i>
+                Контакты
+            </h2>
+            <p style="color: var(--text-secondary); line-height: 1.7;">
+                <i class="fas fa-location-dot"></i>
+                Республика Башкортостан, г. Стерлитамак, ул. Худайбердина, д. 202<br>
+                <i class="fas fa-phone"></i>
+                <a href="tel:+79173423818">+7 (917) 342-38-18</a>
+            </p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
+                <a href="{% url 'sniper_rules' %}" class="btn btn-outline">
+                    <i class="fas fa-book"></i>
+                    Правила
+                </a>
+                <a href="{% url 'question-list' %}" class="btn btn-outline">
+                    <i class="fas fa-comments"></i>
+                    Форум
+                </a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    Вступить в клуб
+                </a>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}

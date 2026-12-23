@@ -67,10 +67,13 @@
                         </span>
                     {% else %}
                         {% if seminar.status %}
-                            <a href="#" class="btn btn-primary" onclick="joinSeminar({{ seminar.pk }})">
-                                <i class="fas fa-plus"></i>
-                                Записаться
-                            </a>
+                            <form method="post" action="{% url 'seminar-sing-up' seminar.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i>
+                                    Записаться
+                                </button>
+                            </form>
                         {% else %}
                             <span class="btn btn-secondary" disabled>
                                 <i class="fas fa-times"></i>

@@ -7,9 +7,9 @@ from .forms import CalculatorForm
 from decimal import Decimal, ROUND_HALF_UP
 from .models import TableIpAddressSort, Table
 from cvs.settings import BASE_DIR
-from django.http import HttpResponse
+from django.http import FileResponse, Http404
 from django.conf import settings
-from django.shortcuts import redirect
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 
 # Create your views here.
@@ -55,7 +55,7 @@ class Calculator():
         except:
             return 0
 
-class CalculatorView(View):
+class CalculatorView(LoginRequiredMixin, View):
     def get(self, request):
         form = CalculatorForm()
         current_user = request.user
@@ -107,8 +107,11 @@ class DownloadLauncherView(View):
         file_path = os.path.join(settings.BASE_DIR, '9.1 Правила винтовка статичная (классический снайпинг).docx')    # YOUR_FILE.txt - изменить на будуший лаунчер / билдер 
         file_name = 'rules.docx'         # launcher.txt -> phantom.exe
         
-        if os.path.exists(file_path):
-            with open(file_path, 'rb') as fh:
-                response = HttpResponse(fh.read(), content_type="application/vnd.ms-exe")
-                response['Content-Disposition'] = f'inline; filename={file_name}'
-                return response
+        if not os.path.exists(file_path):
+            raise Http404
+        return FileResponse(
+            open(file_path, 'rb'),
+            as_attachment=True,
+            filename=file_name,
+            content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        )
